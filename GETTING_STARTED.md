@@ -5,8 +5,6 @@
 安装 Node.js 24.12 或更高版本（含 npm）。在终端执行以下命令。
 
 ```sh
-git clone https://github.com/TokeNow/todo-agent.git
-cd todo-agent
 npm ci
 npm run dev
 ```
@@ -25,7 +23,7 @@ npm run dev
 | -------------------------------------------- | ------------------------------------------ |
 | [src/App.tsx](src/App.tsx)                   | 聊天界面，发送当前页面的对话历史并显示回复 |
 | [server/index.ts](server/index.ts)           | 接入智能体与任务存储，启动服务             |
-| [server/agent.ts](server/agent.ts)           | 候选人实现入口，接收消息数组，返回回复文本 |
+| [server/agent.ts](server/agent.ts)           | 解析待办意图、执行任务操作并生成回复       |
 | [server/model.ts](server/model.ts)           | 服务端 DeepSeek 客户端与模型配置           |
 | [server/tasks.ts](server/tasks.ts)           | 任务 API 的输入校验和 HTTP 响应            |
 | [server/app.ts](server/app.ts)               | 接收对话历史，调用智能体并挂载任务 API     |
@@ -39,10 +37,10 @@ npm run dev
 ```sh
 curl -sS http://127.0.0.1:3000/api/chat \
   -H 'Content-Type: application/json' \
-  -d '{"messages":[{"role":"user","content":"你好"}]}'
+  -d '{"messages":[{"role":"user","content":"我有哪些任务？"}]}'
 ```
 
-初始响应为 `{"reply":"你好，欢迎使用小明智能体"}`。后续请求可在 `messages` 中按顺序传入之前的用户消息和小明的回复，再追加最新的用户消息。
+配置密钥后，响应的 `reply` 字段会显示清单或空清单提示。后续请求可在 `messages` 中按顺序传入之前的用户消息和小明的回复，再追加最新的用户消息。
 
 创建一条任务，然后检查列表。
 
