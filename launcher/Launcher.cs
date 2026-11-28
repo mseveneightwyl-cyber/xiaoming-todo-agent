@@ -101,8 +101,36 @@ internal sealed class StartupWindow : Form
     {
         try
         {
+            if (!File.Exists(Path.Combine(project, "server", "index.ts")))
+                throw new InvalidOperationException("请把小明.exe 放回项目文件夹，再双击启动。");
+
+            string node = await Task.Run(() => FindNode());
+            string apiKey = null;
+            if (!await Task.Run(() => HasConfiguredApiKey(node)))
+            {
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                if (!Path.IsPathRooted(appData))
+                    throw new InvalidOperationException("无法打开当前 Windows 账号的应用数据目录。");
+
+                var store = new ApiKeyStore(Path.Combine(appData, "XiaomingTodo", "deepseek-key.bin"));
+                apiKey = await Task.Run(() => store.Load());
+                if (String.IsNullOrWhiteSpace(apiKey))
+                {
+                    status.Text = "正在等待密钥设置…";
+                    using (var setup = new ApiKeyDialog(store))
+                    {
+                        if (setup.ShowDialog(this) != DialogResult.OK)
+                        {
+                            Close();
+                            return;
+                        }
+                        apiKey = setup.ApiKey;
+                    }
+                }
+            }
+
             var progress = new Progress<string>(text => status.Text = text);
-            url = await Task.Run(() => StartApp(progress));
+            url = await Task.Run(() => StartApp(node, apiKey, progress));
             if (server != null)
             {
                 menu.Items[1].Text = "退出并停止小明";
@@ -129,12 +157,8 @@ internal sealed class StartupWindow : Form
         }
     }
 
-    private string StartApp(IProgress<string> progress)
+    private string StartApp(string node, string apiKey, IProgress<string> progress)
     {
-        if (!File.Exists(Path.Combine(project, "server", "index.ts")))
-            throw new InvalidOperationException("请把小明.exe 放回项目文件夹，再双击启动。");
-
-        string node = FindNode();
         string npm = Path.Combine(Path.GetDirectoryName(node), "node_modules", "npm", "bin", "npm-cli.js");
         if (!File.Exists(npm))
             throw new InvalidOperationException("未找到 npm。请重新安装包含 npm 的 Node.js，再打开小明。");
@@ -155,13 +179,18 @@ internal sealed class StartupWindow : Form
         if (!Int32.TryParse(Environment.GetEnvironmentVariable("PORT"), out port) || port < 1 || port > 65535)
             port = 3000;
         string address = LocalAddress(port);
-        if (IsXiaoming(address)) return address;
+        if (IsXiaoming(address))
+        {
+            if (apiKey == null) return address;
+            throw new InvalidOperationException("检测到已有的小明服务。密钥已保存，请先退出旧服务，再启动小明。");
+        }
         if (!CanListen(port)) port = GetAvailablePort();
         address = LocalAddress(port);
 
         progress.Report("正在启动本地待办服务…");
         var run = NodeStart(node, "--use-env-proxy --env-file-if-exists=.env server/index.ts");
         run.EnvironmentVariables["PORT"] = port.ToString();
+        if (apiKey != null) run.EnvironmentVariables["DEEPSEEK_API_KEY"] = apiKey;
         server = Process.Start(run);
 
         var timer = Stopwatch.StartNew();
@@ -222,6 +251,20 @@ internal sealed class StartupWindow : Form
             CreateNoWindow = true,
             WindowStyle = ProcessWindowStyle.Hidden
         };
+    }
+
+    private bool HasConfiguredApiKey(string node)
+    {
+        const string probe = "process.exit(process.env.DEEPSEEK_API_KEY?.trim() ? 0 : 1)";
+        using (var process = Process.Start(NodeStart(node, "--env-file-if-exists=.env -e " + Quote(probe))))
+        {
+            if (!process.WaitForExit(5000))
+            {
+                process.Kill();
+                throw new InvalidOperationException("检查 DeepSeek 配置超时，请重新启动小明。");
+            }
+            return process.ExitCode == 0;
+        }
     }
 
     private void RunNode(string node, string arguments, int timeout, string failure)
