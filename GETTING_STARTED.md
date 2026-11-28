@@ -2,6 +2,8 @@
 
 ## 启动
 
+Windows 日常使用可以双击项目根目录的 `小明.exe`。它会后台启动本地服务并打开默认浏览器。如果使用托盘菜单退出，启动器会停止它自己启动的服务。安装依赖和启动时所需的一次性模型配置见下文。
+
 安装 Node.js 24.12 或更高版本（含 npm）。在终端执行以下命令。
 
 ```sh
@@ -21,6 +23,7 @@ npm run dev
 
 | 文件                                         | 用途                                       |
 | -------------------------------------------- | ------------------------------------------ |
+| [public/index.html](public/index.html)       | 模板提供的 HTML 入口，加载样式与聊天脚本   |
 | [src/App.tsx](src/App.tsx)                   | 聊天界面，发送当前页面的对话历史并显示回复 |
 | [server/index.ts](server/index.ts)           | 接入智能体与任务存储，启动服务             |
 | [server/agent.ts](server/agent.ts)           | 解析待办意图、执行任务操作并生成回复       |
@@ -29,6 +32,7 @@ npm run dev
 | [server/app.ts](server/app.ts)               | 接收对话历史，调用智能体并挂载任务 API     |
 | [server/task-store.ts](server/task-store.ts) | 读写本地 JSON 任务清单                     |
 | [server/openapi.yaml](server/openapi.yaml)   | 任务请求和响应的完整定义                   |
+| [launcher/Launcher.cs](launcher/Launcher.cs) | Windows 双击启动器源码                     |
 
 ## 手动验证接口
 
@@ -40,7 +44,9 @@ curl -sS http://127.0.0.1:3000/api/chat \
   -d '{"messages":[{"role":"user","content":"我有哪些任务？"}]}'
 ```
 
-配置密钥后，响应的 `reply` 字段会显示清单或空清单提示。后续请求可在 `messages` 中按顺序传入之前的用户消息和小明的回复，再追加最新的用户消息。
+配置密钥后，`reply` 字段是显示给用户的内容。响应带有 `selection` 时，浏览器会把它放在对应的助手消息中，在下一轮原样发回，用于匹配用户选择的编号。
+
+任务 API 是本地程序用来读写任务的 HTTP 接口。`GET /api/tasks` 查看清单，`POST /api/tasks` 创建任务，`PATCH /api/tasks/{id}` 更新标题或状态，`DELETE /api/tasks/{id}` 删除任务。这里的 `id` 用来区分同名任务，聊天正文只显示标题、状态或供用户选择的编号。
 
 创建一条任务，然后检查列表。
 

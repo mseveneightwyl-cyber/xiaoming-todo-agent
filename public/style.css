@@ -46,7 +46,7 @@ header strong {
   font-size: 19px;
   letter-spacing: -0.045em;
 }
-header span {
+header > span {
   border-left: 1px solid #d6dae3;
   margin-left: 6px;
   padding-left: 16px;
@@ -196,4 +196,229 @@ textarea {
 .error {
   color: #95271e;
   margin: 0 0 8px;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.chat-layout {
+  min-width: 0;
+}
+.task-panel-toggle {
+  flex: none;
+  margin-left: auto;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #d8deea;
+  border-radius: 12px;
+  background: #fff;
+  color: #384860;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.task-panel-toggle:hover,
+.task-panel-toggle[aria-expanded="true"] {
+  border-color: #a5b6f0;
+  background: #eef2ff;
+  color: #2544af;
+}
+.task-panel {
+  display: flex;
+  flex: 0 0 clamp(17rem, 29vw, 22rem);
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #fff;
+  border-left: 1px solid #e3e6ed;
+}
+.task-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 12px;
+}
+.task-panel-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.task-panel-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #627086;
+  font-size: 25px;
+  line-height: 1;
+}
+.task-panel-close:hover {
+  border-color: #e3e6ed;
+  background: #f5f7fb;
+  color: #192538;
+}
+.task-panel-content {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding: 6px 20px max(20px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.task-group {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #e1e7f1;
+  border-radius: 14px;
+  background: #f8faff;
+}
+.task-group--completed {
+  border-color: #e3e9e6;
+  background: #f8faf9;
+}
+.task-group h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  color: #28439c;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.task-group--completed h3 {
+  color: #36664e;
+}
+.task-group h3 span {
+  color: #627086;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.task-group ul {
+  padding: 0;
+  margin: 6px 0 0;
+  list-style: none;
+}
+.task-group li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  padding: 8px 0;
+  color: #24334a;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.task-group li + li {
+  border-top: 1px solid #e4e9f1;
+}
+.task-group li:last-child {
+  padding-bottom: 0;
+}
+.task-marker {
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #5271d9;
+}
+.task-group--completed .task-marker {
+  background: #528067;
+}
+.task-group-empty,
+.task-panel-notice,
+.task-panel-empty {
+  color: #627086;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.task-group-empty {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.task-panel-empty {
+  padding: 14px;
+  border: 1px solid #e3e6ed;
+  border-radius: 14px;
+  background: #f8f9fc;
+}
+.task-panel-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: #95271e;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.task-panel-error button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #d8deea;
+  border-radius: 8px;
+  background: #fff;
+  color: #384860;
+}
+.task-panel-error button:hover:not(:disabled) {
+  border-color: #1643e7;
+  color: #1643e7;
+}
+.task-panel-error button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+@media (max-width: 720px) {
+  .workspace--panel-open > .chat-layout {
+    display: none;
+  }
+  .task-panel {
+    flex: 1;
+    border-left: none;
+  }
+  .task-panel-heading,
+  .task-panel-content {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+  }
+  .task-panel-close,
+  .task-panel-toggle {
+    min-height: 44px;
+  }
+  .task-panel-close {
+    width: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  header {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  header > span {
+    min-width: 0;
+    margin-left: 0;
+    padding-left: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .task-panel-toggle {
+    padding-inline: 10px;
+  }
 }

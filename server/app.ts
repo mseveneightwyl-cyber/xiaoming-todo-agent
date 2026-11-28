@@ -1,11 +1,12 @@
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import express, { type ErrorRequestHandler } from "express";
-import { chatRequestSchema, type ChatMessage } from "../shared/chat.ts";
+import { chatRequestSchema, type ChatMessage, type ChatReply } from "../shared/chat.ts";
 import type { TaskStore } from "./task-store.ts";
 import { taskRouter } from "./tasks.ts";
 
 interface AppDependencies {
-  reply(messages: ChatMessage[]): Promise<string>;
+  reply(messages: ChatMessage[]): Promise<string | ChatReply>;
   tasks: TaskStore;
 }
 
@@ -19,14 +20,22 @@ export function createApp({ reply, tasks }: AppDependencies) {
       return res.status(400).json({ error: "请提供对话记录，并以用户消息结尾。" });
     }
     const answer = await reply(input.data.messages);
-    res.json({ reply: answer });
+    res.json(typeof answer === "string" ? { reply: answer } : answer);
   });
 
   app.use("/api/tasks", taskRouter(tasks));
   app.use("/api", (_req, res) => res.status(404).json({ error: "接口不存在。" }));
   app.use(handleApiError);
 
-  app.use(express.static(resolve("public")));
+  const project = resolve()
+    .replaceAll("\\", "/")
+    .replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+  const projectIdentity = createHash("sha256").update(project).digest("hex");
+  app.use(
+    express.static(resolve("public"), {
+      setHeaders: (res) => res.setHeader("X-Xiaoming-Project", projectIdentity),
+    }),
+  );
   app.get("/assets/chat.js", (_req, res) => res.sendFile(resolve("dist/chat.js")));
   return app;
 }

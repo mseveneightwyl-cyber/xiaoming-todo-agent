@@ -19,7 +19,8 @@ paths:
                 items: { $ref: "#/components/schemas/Task" }
     post:
       operationId: createTask
-      summary: 创建一条未完成任务
+      summary: 创建一条未完成任务或返回现有同名待办
+      description: 匹配标题时统一全半角和其他 Unicode 兼容字符，忽略大小写和多余空白。已完成的同名任务保留历史，允许重新创建待办。
       requestBody:
         required: true
         content:
@@ -31,6 +32,11 @@ paths:
               properties:
                 title: { $ref: "#/components/schemas/Title" }
       responses:
+        "200":
+          description: 现有同名待办，保留原 ID 和标题
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
         "201":
           description: 新建的任务
           content:
@@ -65,6 +71,11 @@ paths:
               schema: { $ref: "#/components/schemas/Task" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: 修改后会出现两条同名待办，原任务保持不变
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
     delete:
       operationId: deleteTask
       summary: 删除一条任务
